@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+build
+next-env.d.ts
+*.tsbuildinfo
+
+.env
+.env.local
+.env.*.local
+
+data
+drizzle/meta
+.DS_Store
+*.log
+reference.png
+scripts/palette.ps1
