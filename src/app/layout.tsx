@@ -1,59 +1,31 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Cairo, Inter, Newsreader } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/providers";
 import { LocaleProvider } from "@/components/locale-provider";
-import { getLocale } from "@/lib/locale";
-import { getDictionary, LOCALE_META } from "@/lib/i18n";
+import { DEFAULT_LOCALE } from "@/lib/i18n";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const newsreader = Newsreader({ subsets: ["latin"], variable: "--font-newsreader", display: "swap", style: ["normal", "italic"] });
+const cairo = Cairo({ subsets: ["arabic", "latin"], variable: "--font-cairo", display: "swap" });
 
-const newsreader = Newsreader({
-  subsets: ["latin"],
-  variable: "--font-newsreader",
-  display: "swap",
-  style: ["normal", "italic"],
-});
-
-const cairo = Cairo({
-  subsets: ["arabic", "latin"],
-  variable: "--font-cairo",
-  display: "swap",
-});
-
-export async function generateMetadata(): Promise<Metadata> {
-  const dict = getDictionary(await getLocale());
-  return {
-    title: {
-      default: `${dict.brand} — ${dict.brandTagline}`,
-      template: `%s · ${dict.brand}`,
-    },
-    description: dict.metaDescription,
-  };
-}
+export const metadata: Metadata = {
+  title: { default: "Newsroom — Your daily briefing", template: "%s · Newsroom" },
+  description: "A calm newsroom dashboard for following the stories that matter.",
+};
 
 const themeScript = `(function(){try{if(localStorage.getItem("newsroom-theme")==="dark"){document.documentElement.classList.add("dark")}}catch(e){}})();`;
+const localeScript = `(function(){try{var l=localStorage.getItem("newsroom-locale"); if(l==="ar"){document.documentElement.lang="ar";document.documentElement.dir="rtl";} else if(l==="fr"){document.documentElement.lang="fr";document.documentElement.dir="ltr";}}catch(e){}})();`;
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
-  const meta = LOCALE_META[locale];
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang={locale}
-      dir={meta.dir}
-      suppressHydrationWarning
-      className={`${inter.variable} ${newsreader.variable} ${cairo.variable}`}
-    >
+    <html lang={DEFAULT_LOCALE} dir="ltr" suppressHydrationWarning className={`${inter.variable} ${newsreader.variable} ${cairo.variable}`}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: localeScript }} />
       </head>
       <body className="min-h-screen bg-canvas font-sans text-ink antialiased">
-        <LocaleProvider locale={locale}>
+        <LocaleProvider locale={DEFAULT_LOCALE}>
           <Providers>{children}</Providers>
         </LocaleProvider>
       </body>

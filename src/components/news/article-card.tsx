@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, ExternalLink } from "lucide-react";
-import type { FeedArticle } from "@/lib/db/queries";
+import type { DemoArticle } from "@/lib/demo-store";
 import { getCategory } from "@/lib/categories";
 import { categoryName, formatMessage } from "@/lib/i18n";
 import { cn, initials, readingTime } from "@/lib/utils";
@@ -14,7 +14,7 @@ export function ArticleCard({
   article,
   className,
 }: {
-  article: FeedArticle;
+  article: DemoArticle;
   className?: string;
 }) {
   const category = getCategory(article.category);

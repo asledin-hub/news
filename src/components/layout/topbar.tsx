@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { Plus } from "lucide-react";
@@ -12,28 +12,14 @@ import { ThemeToggle } from "./theme-toggle";
 import { TopbarSearch } from "./topbar-search";
 import { UserMenu } from "./user-menu";
 
-type TopbarUser = {
-  id: string;
-  name?: string | null;
-  email?: string | null;
-};
-
-export function Topbar({
-  user,
-  savedCount,
-}: {
-  user: TopbarUser;
-  savedCount: number;
-}) {
+export function Topbar() {
   const { dict } = useLocale();
 
   return (
     <header className="sticky top-0 z-30 border-b border-line/80 bg-canvas/80 backdrop-blur-xl">
       <div className="flex h-[74px] items-center gap-2.5 px-4 sm:gap-3 sm:px-6 lg:px-8">
-        <MobileNav user={user} savedCount={savedCount} />
-
+        <MobileNav />
         <PageTitle />
-
         <div className="ms-auto flex items-center gap-1.5 sm:gap-2">
           <TopbarSearch />
           <Link
@@ -58,7 +44,7 @@ export function Topbar({
             <Plus className="size-4" />
             <span className="hidden xl:inline">{dict.topbar.addSource}</span>
           </Link>
-          <UserMenu user={user} />
+          <UserMenu />
         </div>
       </div>
     </header>

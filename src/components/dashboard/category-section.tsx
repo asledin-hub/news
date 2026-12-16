@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import type { FeedArticle } from "@/lib/db/queries";
+import type { DemoArticle } from "@/lib/demo-store";
 import { getCategory, type CategorySlug } from "@/lib/categories";
 import {
   categoryName,
@@ -20,7 +20,7 @@ export function CategorySection({
   locale,
 }: {
   category: CategorySlug;
-  articles: FeedArticle[];
+  articles: DemoArticle[];
   total: number;
   locale: Locale;
 }) {
