@@ -1,6 +1,12 @@
-﻿import { client } from "./index";
+﻿import { randomUUID } from "node:crypto";
+import { hashPassword } from "@/lib/auth/password";
+import { client } from "./index";
 
 let bootstrapped: Promise<void> | null = null;
+
+const DEMO_EMAIL = "demo@newsdesk.app";
+const DEMO_PASSWORD = "demo1234";
+const DEMO_NAME = "Ada Lovelace";
 
 const statements = [
   `CREATE TABLE IF NOT EXISTS users (
@@ -52,12 +58,27 @@ const statements = [
   `CREATE INDEX IF NOT EXISTS saved_articles_user_idx ON saved_articles (user_id)`,
 ];
 
+async function ensureDemoUser() {
+  const existing = await client.execute({
+    sql: "SELECT id FROM users WHERE email = ? LIMIT 1",
+    args: [DEMO_EMAIL],
+  });
+  if (existing.rows.length > 0) return;
+
+  await client.execute({
+    sql: "INSERT INTO users (id, name, email, password_hash, created_at) VALUES (?, ?, ?, ?, unixepoch())",
+    args: [randomUUID(), DEMO_NAME, DEMO_EMAIL, hashPassword(DEMO_PASSWORD)],
+  });
+}
+
 async function ensureSchema() {
   // Minimal schema bootstrap for serverless/ephemeral SQLite (e.g. Vercel /tmp).
   // For persistent production use, point DATABASE_URL to a managed libSQL/Turso DB and run migrations.
   for (const statement of statements) {
     await client.execute(statement);
   }
+  // A fresh /tmp database has no accounts, so make the documented demo login work online.
+  await ensureDemoUser();
 }
 
 export function ensureDbReady() {
