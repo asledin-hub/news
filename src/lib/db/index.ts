@@ -5,17 +5,26 @@ import { drizzle } from "drizzle-orm/libsql";
 import * as schema from "./schema";
 
 const configuredUrl = process.env.DATABASE_URL;
-const defaultPath = join(process.cwd(), "data", "newsroom.db");
+const isServerless = !!process.env.VERCEL;
+const defaultPath = isServerless
+  ? join("/tmp", "newsroom.db")
+  : join(process.cwd(), "data", "newsroom.db");
 let url = configuredUrl ?? `file:${defaultPath}`;
 
 if (url.startsWith("file:")) {
   const filePath = url.slice("file:".length);
-  try {
-    mkdirSync(dirname(filePath), { recursive: true });
-  } catch {
-    // Serverless bundles (e.g. Vercel) run on a read-only filesystem.
-    // Fall back to ephemeral /tmp storage; use a remote libSQL/Turso DATABASE_URL for persistence.
+  const dir = dirname(filePath);
+
+  // On Vercel, only /tmp is writable. Proactively avoid read-only project paths.
+  if (isServerless && dir !== "/tmp") {
     url = `file:${join("/tmp", "newsroom.db")}`;
+  } else if (dir !== "/tmp") {
+    try {
+      mkdirSync(dir, { recursive: true });
+    } catch {
+      // Serverless/read-only filesystem fallback.
+      url = `file:${join("/tmp", "newsroom.db")}`;
+    }
   }
 }
 
