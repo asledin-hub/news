@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { ensureDbReady } from "@/lib/db/bootstrap";
 import { users } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/guards";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
@@ -15,6 +16,7 @@ export async function updateProfile(
   _previousState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await ensureDbReady();
   const user = await requireUser();
   const dict = getDictionary(await getLocale());
   const { profileSchema } = createSchemas(dict.form);
@@ -65,6 +67,7 @@ export async function updatePassword(
   _previousState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await ensureDbReady();
   const user = await requireUser();
   const dict = getDictionary(await getLocale());
   const { passwordSchema } = createSchemas(dict.form);

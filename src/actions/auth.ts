@@ -3,6 +3,7 @@
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { ensureDbReady } from "@/lib/db/bootstrap";
 import { users } from "@/lib/db/schema";
 import { hashPassword } from "@/lib/auth/password";
 import { createSchemas } from "@/lib/validation";
@@ -14,6 +15,7 @@ export async function registerAction(
   _previousState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await ensureDbReady();
   const dict = getDictionary(await getLocale());
   const { registerSchema } = createSchemas(dict.form);
 

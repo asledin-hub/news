@@ -1,9 +1,10 @@
-import NextAuth from "next-auth";
+﻿import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { users } from "@/lib/db/schema";
 import { DUMMY_PASSWORD_HASH, verifyPassword } from "@/lib/auth/password";
+import { ensureDbReady } from "@/lib/db/bootstrap";
 import { loginSchema } from "@/lib/validation";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -22,6 +23,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         if (!parsed.success) return null;
 
         const { email, password } = parsed.data;
+        await ensureDbReady();
         const [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
 
         // Always run the scrypt comparison so account existence is not leaked by timing.

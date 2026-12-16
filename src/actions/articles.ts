@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { ensureDbReady } from "@/lib/db/bootstrap";
 import { savedArticles } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/guards";
 
@@ -12,6 +13,7 @@ export type ToggleSaveResult =
   | { ok: false; error: string };
 
 export async function toggleSavedArticle(articleId: string): Promise<ToggleSaveResult> {
+  await ensureDbReady();
   const user = await requireUser();
 
   if (!articleId) {

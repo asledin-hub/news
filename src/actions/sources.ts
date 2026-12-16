@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { db } from "@/lib/db";
+import { ensureDbReady } from "@/lib/db/bootstrap";
 import { sources } from "@/lib/db/schema";
 import { requireUser } from "@/lib/auth/guards";
 import { fieldErrorsFrom, type ActionState } from "@/lib/action-state";
@@ -20,6 +21,7 @@ export async function createSource(
   _previousState: ActionState,
   formData: FormData,
 ): Promise<ActionState> {
+  await ensureDbReady();
   await requireUser();
   const dict = getDictionary(await getLocale());
   const { sourceSchema } = createSchemas(dict.form);
@@ -72,6 +74,7 @@ export async function createSource(
 }
 
 export async function setSourceEnabled(sourceId: string, enabled: boolean) {
+  await ensureDbReady();
   await requireUser();
 
   await db.update(sources).set({ enabled }).where(eq(sources.id, sourceId));
@@ -81,6 +84,7 @@ export async function setSourceEnabled(sourceId: string, enabled: boolean) {
 }
 
 export async function deleteSource(sourceId: string) {
+  await ensureDbReady();
   await requireUser();
 
   await db.delete(sources).where(eq(sources.id, sourceId));
@@ -90,6 +94,7 @@ export async function deleteSource(sourceId: string) {
 }
 
 export async function refreshAllSources(): Promise<SyncSummary> {
+  await ensureDbReady();
   await requireUser();
 
   const summary = await syncAllSources();
@@ -99,6 +104,7 @@ export async function refreshAllSources(): Promise<SyncSummary> {
 }
 
 export async function refreshSource(sourceId: string): Promise<SyncSummary> {
+  await ensureDbReady();
   await requireUser();
 
   const summary = await syncSourceById(sourceId);
